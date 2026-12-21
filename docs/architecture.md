@@ -67,8 +67,11 @@ js-sdk/                            github.com/send-parcel/js-sdk (локальн
 │   │   └── ResponseFormatError.ts
 │   └── resources/
 │       ├── auth.ts                login, refresh, logout
-│       └── apiKeys.ts             list, create, remove
-├── test/                          *.test.ts, support/fakeFetch.ts
+│       ├── apiKeys.ts             list, create, remove
+│       ├── postboxes.ts           list, cities
+│       ├── defaultPostboxes.ts    list, set, remove
+│       └── shape.ts               перевірка форми відповіді (hasExactly) і обов'язкових рядків
+├── test/                          *.test.ts, support/fakeFetch.ts, support/lockers.ts
 ├── dist/                          результат збірки, не в git
 └── vitest.config.ts               покриття 100 %, include src/**
 ```
@@ -119,8 +122,18 @@ await api.auth.logout(session.tokens().refresh_token);
 | `apiKeys.list()` | `GET /api/v2/api-key` | `ApiKey[]` — рівно `id`, `name`, `maskedKey`, `createdAt`, `lastUsedAt` (`null`, якщо не використовувався) |
 | `apiKeys.create({ name })` | `POST /api/v2/api-key` | `CreatedApiKey` — рівно `id`, `name`, `key` (повний, лише тут), `maskedKey`, `createdAt`. Порожня назва — `ApiError` 422 з `violations` |
 | `apiKeys.remove(id)` | `DELETE /api/v2/api-key/{id}` | відкликаний `ApiKey`; чужий чи вже відкликаний — `ApiError` 404. `id` не додатне ціле — `TypeError` до відправки |
+| `postboxes.list({ courier, country, city?, page?, itemsPerPage? })` | `GET /api/v2/postboxes?courier[]=&country[]=&…` | `PostboxPage` — рівно `items`, `page`, `itemsPerPage`, `totalItems`, `totalPages`; кожен `Postbox` — рівно `id` (рядок, код кур'єра), `courier`, `name`, `address`, `postalCode`, `city`, `country`, `countryName`, `openingHours` (`[{day, open, close}]`, може бути порожнім). Один кур'єр і одна країна — у порядку сайту. Без кур'єра чи країни, `page` чи `itemsPerPage` не додатне ціле — `TypeError` до відправки; `itemsPerPage` понад 100 — `ApiError` 400. Scope `postboxes` |
+| `postboxes.cities({ courier, country, search? })` | `GET /api/v2/postboxes/cities` | `PostboxCity[]` — рівно `name`; без сторінок, до 500, в абетці країни. Scope `postboxes` |
+| `defaultPostboxes.list(place)` | `GET /api/v2/me/default-postboxes?place=` | `DefaultPostbox[]` — рівно `courier` і `postbox` (`Postbox` або `null`), по одному на кожного кур'єра, який може мати типовий поштомат (`dpd`, `omniva`, `venipak`, `unisend`), завжди в цьому порядку; без типового — `postbox: null` |
+| `defaultPostboxes.set(place, courier, { country, postboxId })` | `PUT /api/v2/me/default-postboxes`, усе в тілі | `DefaultPostbox` з поштоматом; чужий поштомат чи країна, з якої кур'єр не відправляє, — `ApiError` 422 з `violations` |
+| `defaultPostboxes.remove(place, courier)` | `DELETE /api/v2/me/default-postboxes?place=&courier=` | `DefaultPostbox` з `postbox: null`; коли типового не було — так само |
 
-Форма відповіді звіряється з E2E-тестами сайту (`tests/E2e/ApiV2/Auth/*`, `ApiKeyTest`), а не лише з
+Типові поштомати — налаштування акаунта: потрібен scope `settings`, який має токен доступу користувача (з `auth.login()` чи токен
+кабінету сайту); ключ API його не має ніколи й отримує `ApiError` 403. `place` — `address_book` (Мої адреси, замовлення з сайту) або `marketplace` (Інтернет-магазини → Налаштування,
+замовлення з маркетплейсів); у кожного місця свої типові поштомати.
+
+Форма відповіді звіряється з E2E-тестами сайту (`tests/E2e/ApiV2/Auth/*`, `ApiKeyTest`,
+`ParcelLockerListTest`, `ParcelLockerCityTest`, `DefaultPostboxTest`), а не лише з
 OpenAPI: до SP-2290 OpenAPI `logout` описував тіло `{code, message}`, а `login` — лише `token`
 (виправлено на сайті, `DocsTest::testAuthAnswersAreDocumentedAsTheyAre`).
 

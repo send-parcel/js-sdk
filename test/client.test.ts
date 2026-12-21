@@ -21,7 +21,7 @@ describe('createClient', () => {
             method: 'GET',
             headers: { Accept: 'application/json', 'Accept-Language': 'en', Authorization: 'Bearer jwt' },
         }]);
-        expect(Object.keys(client)).toStrictEqual(['auth', 'apiKeys']);
+        expect(Object.keys(client)).toStrictEqual(['auth', 'apiKeys', 'postboxes', 'defaultPostboxes']);
         expect(Object.isFrozen(client)).toBe(true);
     });
 

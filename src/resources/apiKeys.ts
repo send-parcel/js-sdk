@@ -1,5 +1,6 @@
 import { ResponseFormatError } from '../errors/ResponseFormatError.js';
 import type { Transport } from '../http/transport.js';
+import { hasExactly } from './shape.js';
 
 /**
  * An API key of the account as the list shows it: never the key itself.
@@ -44,13 +45,6 @@ export interface ApiKeys {
 
 const LISTED = ['id', 'name', 'maskedKey', 'createdAt', 'lastUsedAt'];
 const CREATED = ['id', 'name', 'key', 'maskedKey', 'createdAt'];
-
-function hasExactly(value: unknown, fields: string[]): value is Record<string, unknown> {
-    return value !== null
-        && typeof value === 'object'
-        && Object.keys(value).length === fields.length
-        && fields.every((field) => Object.hasOwn(value, field));
-}
 
 function isApiKey(value: unknown): value is ApiKey {
     return hasExactly(value, LISTED)
