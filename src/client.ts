@@ -1,6 +1,8 @@
 import { createTransport } from './http/transport.js';
 import { apiKeys, type ApiKeys } from './resources/apiKeys.js';
 import { auth as authResource, type AuthApi } from './resources/auth.js';
+import { defaultPostboxes, type DefaultPostboxes } from './resources/defaultPostboxes.js';
+import { postboxes, type Postboxes } from './resources/postboxes.js';
 import type { Auth, FetchLike, Locale } from './types.js';
 
 const LOCALES: readonly string[] = ['en', 'lt', 'lv', 'ee', 'ru'] satisfies Locale[];
@@ -22,6 +24,8 @@ export interface ClientOptions {
 export interface Client {
     readonly auth: AuthApi;
     readonly apiKeys: ApiKeys;
+    readonly postboxes: Postboxes;
+    readonly defaultPostboxes: DefaultPostboxes;
 }
 
 function isAuth(value: unknown): value is Auth {
@@ -57,5 +61,7 @@ export function createClient(options: ClientOptions): Client {
     return Object.freeze({
         auth: authResource(transport),
         apiKeys: apiKeys(transport),
+        postboxes: postboxes(transport),
+        defaultPostboxes: defaultPostboxes(transport),
     });
 }

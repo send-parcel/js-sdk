@@ -1,6 +1,6 @@
 {
     "name": "@sendparcel/sdk",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "TypeScript and JavaScript client for the SendParcel App API v2",
     "keywords": [
         "sendparcel",
